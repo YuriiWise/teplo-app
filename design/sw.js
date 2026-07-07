@@ -1,5 +1,5 @@
 /* Тепло service worker — offline app shell + runtime-cached fonts. */
-const CACHE = "teplo-v1";
+const CACHE = "teplo-v2";
 const SHELL = [
   "./",
   "./index.html",
