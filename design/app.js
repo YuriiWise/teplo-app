@@ -411,4 +411,11 @@
   mount();
   var start = (location.hash || "").replace("#", "");
   activate(["today", "affirm", "journal", "you"].indexOf(start) !== -1 ? start : "today");
+
+  // ── PWA: register service worker (offline + installable) ─────
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
 })();

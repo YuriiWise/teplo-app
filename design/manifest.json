@@ -1,0 +1,19 @@
+{
+  "name": "Тепло — турбота про себе",
+  "short_name": "Тепло",
+  "description": "Щоденний ритуал турботи про себе: афірмації, ритуали, щоденник вдячності.",
+  "lang": "uk",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": ".",
+  "scope": "./",
+  "theme_color": "#E8E2EF",
+  "background_color": "#E8E2EF",
+  "categories": ["health", "lifestyle"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,3 +1,5 @@
 .DS_Store
 .playwright-mcp/
-*.png
+# лише тимчасові скріншоти в корені (іконки в design/icons/ НЕ ігноруються)
+/*.png
+node_modules/
