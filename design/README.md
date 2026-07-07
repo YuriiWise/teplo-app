@@ -26,7 +26,7 @@ goes full-bleed.
 | **Сьогодні** | Today | Greeting, affirmation of the day, daily rituals (water counter, stretch, walk), task of the day |
 | **Афірмації** | Affirmation | Full affirmation, save to collection, share |
 | **Щоденник** | Gratitude journal | Streak, daily prompt, write an entry, past entries |
-| **Ти** | Profile | Stats, reminder toggles, a closing note |
+| **Ти** | Profile | Editable name, stats, reminder toggles, **custom reminders**, a closing note |
 
 ## Interactivity
 
@@ -34,16 +34,21 @@ goes full-bleed.
 - **Rituals** — mark *stretch* / *walk* done (records the time).
 - **Affirmation** — Save adds it to your collection; Share uses the Web Share API (falls back to clipboard).
 - **Journal** — write and save an entry; it prepends to *Раніше* and bumps the day-streak.
-- **Reminders** — toggle switches on the profile screen.
+- **Name** — tap the pencil on **Ти** to rename (default **Каріна**); updates the greeting + avatar.
+- **Custom reminders** — add your own (title + time), toggle or delete them, on **Ти**.
+- **Reminders** — toggle switches on the profile screen (cosmetic; real pushes come from the Telegram bot).
 
-All state persists in `localStorage` under `teplo.state.v1`. The affirmation,
-daily task and journal prompt rotate deterministically per calendar day.
+Everything starts from zero for a new user. State persists in `localStorage` under
+`teplo.state.v2`. The affirmation, daily task and journal prompt rotate
+deterministically per calendar day. The iPhone shows its own status bar — the app
+draws none.
 
 ## Files
 
-- `index.html` — markup: device frame, status bar, screen container, tab bar
+- `index.html` — markup: device frame, screen container, tab bar, PWA/iOS meta
 - `styles.css` — design tokens + all screen styles (Newsreader + Onest, purple palette)
-- `app.js` — state, persistence, screen rendering, interactions, tab navigation
+- `app.js` — state, persistence, screen rendering, interactions, tab navigation, SW registration
+- `manifest.json`, `sw.js`, `icons/` — PWA (installable + offline)
 
 No dependencies, no framework. Fonts load from Google Fonts.
 
