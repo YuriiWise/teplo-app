@@ -36,7 +36,9 @@ goes full-bleed.
 - **Journal** — write and save an entry; it prepends to *Раніше* and bumps the day-streak.
 - **Name** — tap the pencil on **Ти** to rename (default **Каріна**); updates the greeting + avatar.
 - **Custom reminders** — add your own (title + time), toggle or delete them, on **Ти**.
-- **Reminders** — toggle switches on the profile screen (cosmetic; real pushes come from the Telegram bot).
+  When a Cloudflare Worker is connected (**Сповіщення в Telegram** section), they sync
+  to the cloud and actually fire via Telegram (see `../worker/README.md`).
+- **Reminders** — the four fixed toggles are cosmetic; real pushes come from the Worker (or the GitHub Actions bot).
 
 Everything starts from zero for a new user. State persists in `localStorage` under
 `teplo.state.v2`. The affirmation, daily task and journal prompt rotate

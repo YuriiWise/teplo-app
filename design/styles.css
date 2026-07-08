@@ -332,6 +332,23 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   font-size: 14px; font-weight: 600; transition: transform .12s ease;
 }
 .reminder-add:active { transform: scale(.96); }
+.reminder-add:disabled { opacity: .6; }
+
+/* Telegram sync */
+.sync-box { margin-top: 12px; }
+.sync-form, .sync-connected {
+  padding: 16px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.sync-hint { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.sync-status { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #6FBF8B; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(111,191,139,.18); }
+.sync-host { font-size: 13px; color: var(--muted-4); word-break: break-all; }
+.sync-disconnect {
+  align-self: flex-start; padding: 8px 14px; border-radius: 12px;
+  background: #F3EAF4; color: var(--purple-dk); font-size: 13px; font-weight: 600;
+}
+.sync-disconnect:active { transform: scale(.96); }
 
 /* ── Tab bar ─────────────────────────────────────────────────── */
 .tabbar {

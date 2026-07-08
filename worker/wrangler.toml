@@ -1,0 +1,16 @@
+name = "teplo-reminders"
+main = "src/index.js"
+compatibility_date = "2024-09-01"
+
+# KV для зберігання кастомних нагадувань і маркерів «надіслано».
+# Після `wrangler kv namespace create REMINDERS` встав сюди отриманий id.
+kv_namespaces = [
+  { binding = "REMINDERS", id = "REPLACE_WITH_KV_NAMESPACE_ID" }
+]
+
+# Cron: щохвилини — щоб нагадування спрацьовували точно в заданий час.
+[triggers]
+crons = ["* * * * *"]
+
+# Секрети (НЕ тут, а через `wrangler secret put`):
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, APP_KEY

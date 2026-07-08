@@ -272,11 +272,54 @@
           '<button class="reminder-add" id="reminder-save">Додати</button>' +
         '</div>' +
       '</div>' +
+      '<div class="section-head" style="margin-top:26px"><span class="title">Сповіщення в Telegram</span></div>' +
+      '<div class="sync-box" id="sync-box">' + syncBoxHTML() + '</div>' +
       '<div class="you-note">«Турбота про себе — не розкіш, а тихий щоденний вибір.»</div>' +
     '</div></div>';
   }
 
   // ── Mount ───────────────────────────────────────────────────
+  // ── Telegram sync (Cloudflare Worker) ───────────────────────
+  var SYNC_KEY = "teplo.sync";
+  function getSync() {
+    try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); } catch (e) { return null; }
+  }
+  function setSync(cfg) { try { localStorage.setItem(SYNC_KEY, JSON.stringify(cfg)); } catch (e) {} }
+  function clearSync() { try { localStorage.removeItem(SYNC_KEY); } catch (e) {} }
+  function apiUrl(cfg, path) {
+    var base = String(cfg.url).replace(/\/+$/, "");
+    return base + path + "?key=" + encodeURIComponent(cfg.key);
+  }
+  // Надіслати поточний список нагадувань у Worker (fire-and-forget).
+  function syncPush() {
+    var cfg = getSync();
+    if (!cfg || !cfg.url) return;
+    fetch(apiUrl(cfg, "/reminders"), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(state.customReminders)
+    }).catch(function () {});
+  }
+
+  function syncBoxHTML() {
+    var cfg = getSync();
+    if (cfg && cfg.url) {
+      var host = "";
+      try { host = new URL(cfg.url).host; } catch (e) { host = cfg.url; }
+      return '<div class="sync-connected">' +
+        '<div class="sync-status"><span class="sync-dot"></span>Підключено · нагадування шлються в Telegram</div>' +
+        '<div class="sync-host">' + esc(host) + '</div>' +
+        '<button class="sync-disconnect" id="sync-disconnect">Відключити</button>' +
+      '</div>';
+    }
+    return '<div class="sync-form">' +
+      '<div class="sync-hint">Вкажи адресу свого Cloudflare Worker і код доступу (APP_KEY) — і кастомні нагадування надсилатимуться в Telegram у заданий час. Як налаштувати — у worker/README.md.</div>' +
+      '<input class="reminder-input" id="sync-url" type="url" inputmode="url" placeholder="https://teplo-reminders.…workers.dev">' +
+      '<input class="reminder-input" id="sync-key" type="text" placeholder="Код доступу (APP_KEY)">' +
+      '<button class="reminder-add" id="sync-connect" style="width:100%">Підключити</button>' +
+    '</div>';
+  }
+
   function customRemindersHTML() {
     if (!state.customReminders || state.customReminders.length === 0) {
       return '<div class="setting" style="color:#9E8AB0"><div class="body">' +
@@ -501,12 +544,65 @@
         on: true
       });
       save();
+      syncPush();
       refreshCustomList();
       closeForm();
       toast("Нагадування додано 🔔");
     });
 
     bindCustomListEvents();
+    wireSync();
+  }
+
+  function wireSync() {
+    var connectBtn = $("#sync-connect");
+    if (connectBtn) connectBtn.addEventListener("click", function () {
+      var url = ($("#sync-url").value || "").trim();
+      var key = ($("#sync-key").value || "").trim();
+      if (!url || !key) { toast("Заповни адресу й код доступу"); return; }
+      connectBtn.textContent = "Перевіряю…";
+      connectBtn.disabled = true;
+      var cfg = { url: url.replace(/\/+$/, ""), key: key };
+      // Перевіряємо доступ, тоді зберігаємо конфіг і виштовхуємо поточний список.
+      fetch(apiUrl(cfg, "/reminders"), { method: "GET" })
+        .then(function (r) {
+          if (r.status === 401) throw new Error("Невірний код доступу");
+          if (!r.ok) throw new Error("Не вдалося зʼєднатися");
+          return r.json();
+        })
+        .then(function (remote) {
+          setSync(cfg);
+          // Якщо на пристрої порожньо, а в хмарі є — переймаємо хмарні.
+          if ((!state.customReminders || state.customReminders.length === 0) &&
+              Array.isArray(remote) && remote.length > 0) {
+            state.customReminders = remote;
+            save();
+            refreshCustomList();
+          } else {
+            syncPush();
+          }
+          refreshSyncBox();
+          toast("Підключено ☁️");
+        })
+        .catch(function (e) {
+          connectBtn.textContent = "Підключити";
+          connectBtn.disabled = false;
+          toast(e.message || "Помилка підключення");
+        });
+    });
+
+    var disconnectBtn = $("#sync-disconnect");
+    if (disconnectBtn) disconnectBtn.addEventListener("click", function () {
+      clearSync();
+      refreshSyncBox();
+      toast("Відключено");
+    });
+  }
+
+  function refreshSyncBox() {
+    var box = $("#sync-box");
+    if (box) box.innerHTML = syncBoxHTML();
+    wireSync();
   }
 
   function refreshCustomList() {
@@ -525,6 +621,7 @@
         sw.classList.toggle("on", r.on);
         sw.setAttribute("aria-checked", String(r.on));
         save();
+        syncPush();
       });
     });
     $all("[data-cr-del]").forEach(function (btn) {
@@ -532,6 +629,7 @@
         var id = btn.getAttribute("data-cr-del");
         state.customReminders = state.customReminders.filter(function (r) { return r.id !== id; });
         save();
+        syncPush();
         refreshCustomList();
         toast("Нагадування видалено");
       });
